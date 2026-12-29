@@ -4,12 +4,13 @@ import { defineConfig } from "@playwright/test";
 const live = process.env.BASE_URL;
 export default defineConfig({
   testDir: "e2e",
-  timeout: 30_000,
+  timeout: 20_000,
+  expect: { timeout: 4000 },
   fullyParallel: true,
-  use: { baseURL: live ?? "http://localhost:3210", channel: "chrome", screenshot: "only-on-failure" },
+  use: { baseURL: live ?? "http://localhost:3230", channel: "chrome", screenshot: "only-on-failure" },
   projects: [
     { name: "desktop", use: { viewport: { width: 1440, height: 900 } } },
     { name: "phone", use: { viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true } },
   ],
-  webServer: live ? undefined : { command: "npx next start -p 3210", url: "http://localhost:3210", reuseExistingServer: false },
+  webServer: live ? undefined : { command: "npx next start -p 3230", url: "http://localhost:3230", reuseExistingServer: false },
 });

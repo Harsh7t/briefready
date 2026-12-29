@@ -43,7 +43,7 @@ test("paste to copied brief", async ({ page, context, baseURL }, info) => {
   await expect(page.locator("mark.on")).toHaveText("I’ll send the photos");
   await expect(page.locator("mark.on")).toBeInViewport();
   await noSideScroll(page);
-  await page.waitForFunction(() => document.getAnimations().length === 0); // let the highlighter finish
+  await page.waitForFunction(() => document.getAnimations().length === 0, undefined, { timeout: 5000 }); // let the highlighter finish
   await page.screenshot({ path: `test-results/shots/${info.project.name}-2-review.png`, fullPage: true });
 
   await page.getByRole("button", { name: "See the 8 questions" }).click();
@@ -118,6 +118,17 @@ test("no accessibility violations on any screen", async ({ page }, info) => {
   await accessible(page);
   await page.getByRole("button", { name: "Brief", exact: true }).click();
   await accessible(page);
+});
+
+test("the dial turns around its own centre", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForTimeout(1500);
+  const off = await page.evaluate(() => {
+    const centre = (q: string) => { const b = document.querySelector(q)!.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; };
+    const [a, b] = [centre(".glass"), centre(".ticks")];
+    return Math.hypot(a[0] - b[0], a[1] - b[1]);
+  });
+  expect(off).toBeLessThan(2);
 });
 
 test("the client's words are shown as text, never as HTML", async ({ page }) => {

@@ -1,4 +1,5 @@
 "use client";
+import { animate, stagger } from "animejs";
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { addItem, counts, heldBack, openQuestions, ROWS, words } from "../lib/draft.ts";
 import type { Area, Draft, Item } from "../lib/schema.ts";
@@ -96,6 +97,15 @@ export default function Review({ fresh, draft, change, answer, selected, select,
   const [hovered, hover] = useState<string | null>(null);
   const [guess, setGuess] = useState<string | null>(null);
   const asked = openQuestions(draft).length;
+  // On a new result only: lines slide in from the message, and guesses arrive last from the outside.
+  useEffect(() => {
+    if (!fresh || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const moves = [
+      animate(".lists .line", { opacity: [0, 1], translateX: [-28, 0], duration: 600, delay: stagger(45, { start: 250 }), ease: "out(3)" }),
+      animate(".held .line", { opacity: [0, 1], translateX: [60, 0], duration: 700, delay: stagger(60, { start: 900 }), ease: "outBack(1.2)" }),
+    ];
+    return () => moves.forEach((m) => m.revert());
+  }, [fresh]);
   const vague = [...new Map(findVague(draft.message).map((v) => [v.word.toLowerCase(), v])).values()];
   const guesses = heldBack(draft);
   const pick = (id: string) => {

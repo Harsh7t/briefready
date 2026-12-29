@@ -4,6 +4,7 @@ import { BAKERY } from "../lib/example.ts";
 import { MAX_CHARS, STEPS, type Step } from "../lib/schema.ts";
 import type { Progress } from "./App.tsx";
 import { Key, tooLong } from "./bits.tsx";
+import Dial from "./Dial.tsx";
 
 type Heading = RefObject<HTMLHeadingElement | null>;
 
@@ -11,22 +12,14 @@ export default function Paste({ message, setMessage, check, heading }: { message
   const over = message.length > MAX_CHARS;
   return (
     <main className="paste">
-      <div className="intro">
-        <h1 ref={heading} tabIndex={-1}>BriefReady</h1>
-        <p className="promise">A client’s message becomes a brief that shows what they said, and what they didn’t.</p>
-        <figure className="specimen">
-          <p className="q">I need a <span className="unclear">modern</span> <span className="confirmed">website for my bakery</span> with <span className="confirmed">our menu.</span> <span className="unclear">Maybe online orders.</span> <span className="tbc">live by when?</span></p>
-          <figcaption>
-            <span><Key of="confirmed" />Confirmed by their words</span>
-            <span><Key of="unclear" />Said, but unclear</span>
-            <span><Key of="missing" />Never mentioned</span>
-          </figcaption>
-        </figure>
-      </div>
+      <div className="work">
+      <p className="logo"><span className="mark" aria-hidden><i /><i /><i /></span>BriefReady</p>
+      <h1 ref={heading} tabIndex={-1}>What they said.<br />What they didn’t.</h1>
+      <p className="promise">Paste a client’s message. Get a brief built only from their words, and the questions that settle the rest.</p>
       <form className="sheet" onSubmit={(e) => { e.preventDefault(); check(); }}>
         <label htmlFor="message">Paste one client message</label>
         <textarea id="message" className="q" value={message} onChange={(e) => setMessage(e.target.value)} aria-invalid={over} aria-describedby="count privacy"
-          placeholder="Hi, I need a website for…" rows={9} />
+          placeholder="Hi, I need a website for…" rows={5} />
         <p id="count" className={over ? "over" : "mut"} role={over ? "alert" : undefined}>
           {over ? tooLong(message.length) : `${message.length.toLocaleString("en")} of ${MAX_CHARS.toLocaleString("en")} characters`}
         </p>
@@ -38,6 +31,16 @@ export default function Paste({ message, setMessage, check, heading }: { message
           Google Gemini processes this text and keeps it for a limited time to detect abuse. We hide common email and phone formats first and store nothing on our server. Your draft stays in this browser. Please remove anything confidential. English only for now.
         </p>
       </form>
+      </div>
+      <figure className="machine">
+        <Dial message={message} />
+        <figcaption>
+          <span><Key of="confirmed" />Confirmed</span>
+          <span><Key of="unclear" />Unclear</span>
+          <span><Key of="missing" />Missing</span>
+          <span><Key of="guess" />Guesses, kept outside</span>
+        </figcaption>
+      </figure>
     </main>
   );
 }
@@ -55,7 +58,8 @@ const STATUS = { done: "Done", running: "Working", failed: "Did not finish", wai
 export function Checking({ message, progress, stop, heading }: { message: string; progress: Progress; stop: () => void; heading: Heading }) {
   return (
     <main className="paste checking">
-      <div className="intro">
+      <div className="work">
+        <p className="logo"><span className="mark" aria-hidden><i /><i /><i /></span>BriefReady</p>
         <h1 ref={heading} tabIndex={-1}>Checking the message</h1>
         <ol className="steps">
           {STEPS.map((s) => {
@@ -65,7 +69,7 @@ export function Checking({ message, progress, stop, heading }: { message: string
         </ol>
         <button className="btn plain" onClick={stop}>Stop</button>
       </div>
-      <div className="sheet"><h2>Client’s message</h2><blockquote className="q message">{message}</blockquote></div>
+      <div className="machine"><Dial message={message} progress={progress} /></div>
     </main>
   );
 }
