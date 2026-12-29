@@ -4,14 +4,18 @@ import { BAKERY } from "../lib/example.ts";
 import { MAX_CHARS, STEPS, type Step } from "../lib/schema.ts";
 import type { Progress } from "./App.tsx";
 import { Key, tooLong } from "./bits.tsx";
-import Dial from "./Dial.tsx";
 
 type Heading = RefObject<HTMLHeadingElement | null>;
 
 export default function Paste({ message, setMessage, check, heading }: { message: string; setMessage: (s: string) => void; check: () => void; heading: Heading }) {
   const over = message.length > MAX_CHARS;
+  const start = () => {
+    window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    document.getElementById("message")?.focus({ preventScroll: true });
+  };
   return (
-    <main className="paste">
+    <main className="landing">
+      <section className="paste">
       <div className="work">
       <p className="logo"><span className="mark" aria-hidden><i /><i /><i /></span>BriefReady</p>
       <h1 ref={heading} tabIndex={-1}>What they said.<br />What they didn’t.</h1>
@@ -32,15 +36,27 @@ export default function Paste({ message, setMessage, check, heading }: { message
         </p>
       </form>
       </div>
-      <figure className="machine">
-        <Dial message={message} />
-        <figcaption>
-          <span><Key of="confirmed" />Confirmed</span>
-          <span><Key of="unclear" />Unclear</span>
-          <span><Key of="missing" />Missing</span>
-          <span><Key of="guess" />Guesses, kept outside</span>
-        </figcaption>
-      </figure>
+      </section>
+      <section className="scene"><div>
+        <h2>We take the message apart.</h2>
+        <p>One pass lists only what the client said. Another guesses, on purpose, everything a builder would assume.</p>
+      </div></section>
+      <section className="scene"><div>
+        <h2>Every line needs their words.</h2>
+        <ul>
+          <li><Key of="confirmed" /><span><b>Confirmed</b> lines step forward. Their exact words prove them.</span></li>
+          <li><Key of="unclear" /><span><b>Unclear</b> ones wait. “Maybe” is not a yes.</span></li>
+        </ul>
+      </div></section>
+      <section className="scene"><div>
+        <h2>Guesses stay outside.</h2>
+        <p>Nobody asked for five pages or two rounds of changes. Each guess becomes a question for the client.</p>
+      </div></section>
+      <section className="scene"><div>
+        <h2>What’s left is the brief.</h2>
+        <p>Only what they said. Everything still open reads “To be confirmed”.</p>
+        <button className="btn big" onClick={start}>Paste a message</button>
+      </div></section>
     </main>
   );
 }
@@ -69,7 +85,6 @@ export function Checking({ message, progress, stop, heading }: { message: string
         </ol>
         <button className="btn plain" onClick={stop}>Stop</button>
       </div>
-      <div className="machine"><Dial message={message} progress={progress} /></div>
     </main>
   );
 }

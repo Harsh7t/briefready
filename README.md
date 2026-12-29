@@ -90,9 +90,9 @@ None collected yet.
 ## What we used
 
 - **AI model in the product:** Google Gemini (`gemini-3.8-flash`), through `@google/genai`
-- **Libraries:** Next.js, React, Zod, anime.js (MIT). For development: TypeScript, Vitest, Playwright, axe-core
+- **Libraries:** Next.js, React, Zod, anime.js and three.js (both MIT). For development: TypeScript, Vitest, Playwright, axe-core
 - **Fonts:** Barlow and Charis SIL, SIL Open Font License, served from our own site
-- **Visual inspiration:** the dark, instrument-like style of animejs.com. The dial and all artwork are our own
+- **Visual inspiration:** the dark, instrument-like style of animejs.com. The 3D machine is our own model
 - **Hosting:** Vercel (planned)
 - **Templates or earlier code:** none
 - **AI assistance:** Claude (Anthropic), through Claude Code, wrote most of the code, tests and documentation in this repository, directed by the team

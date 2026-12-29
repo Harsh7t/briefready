@@ -101,8 +101,8 @@ export default function Review({ fresh, draft, change, answer, selected, select,
   useEffect(() => {
     if (!fresh || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const moves = [
-      animate(".lists .line", { opacity: [0, 1], translateX: [-28, 0], duration: 600, delay: stagger(45, { start: 250 }), ease: "out(3)" }),
-      animate(".held .line", { opacity: [0, 1], translateX: [60, 0], duration: 700, delay: stagger(60, { start: 900 }), ease: "outBack(1.2)" }),
+      animate(".lists .line", { opacity: [0, 1], translateY: [26, 0], rotateX: [-75, 0], duration: 700, delay: stagger(45, { start: 250 }), ease: "out(3)" }),
+      animate(".held .line", { opacity: [0, 1], translateX: [90, 0], rotateY: [50, 0], duration: 800, delay: stagger(60, { start: 900 }), ease: "outBack(1.2)" }),
     ];
     return () => moves.forEach((m) => m.revert());
   }, [fresh]);

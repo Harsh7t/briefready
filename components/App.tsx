@@ -4,6 +4,7 @@ import { counts, openQuestions } from "../lib/draft.ts";
 import { blankDraft } from "../lib/label.ts";
 import { type CheckEvent, Draft, type Step, type StepStatus } from "../lib/schema.ts";
 import Brief from "./Brief.tsx";
+import Machine, { wantsStill } from "./Machine.tsx";
 import Paste, { Checking } from "./Paste.tsx";
 import Questions from "./Questions.tsx";
 import Review from "./Review.tsx";
@@ -46,6 +47,7 @@ export default function App() {
   const [said, setSaid] = useState("");
   const [answering, setAnswering] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  const [bursting, setBursting] = useState(false);
   const [fresh, setFresh] = useState(false); // play the highlighter once, on a new result
   const [undo, setUndo] = useState<Draft | null>(null);
   const abort = useRef<AbortController | null>(null);
@@ -112,6 +114,12 @@ export default function App() {
       const reason = result === "busy" ? "You have run several checks in a short time, so the AI check is paused for up to ten minutes." : "The AI check is not available right now.";
       result = blankDraft(text, "manual", [`${reason} You can still work by hand: vague words are marked, and you can add lines from the client’s words.`]);
     }
+    if (!wantsStill()) {
+      setBursting(true);
+      await new Promise((r) => setTimeout(r, 800));
+      setBursting(false);
+      if (control.signal.aborted && control.signal.reason === "stopped") return;
+    }
     setDraft(result);
     setNotes("");
     setGreeting(GREETING);
@@ -129,11 +137,17 @@ export default function App() {
   }
 
   if (!ready) return <main className="paste" />;
-  if (view === "paste" || !draft && view !== "checking") return <Paste message={message} setMessage={setMessage} check={() => run(message)} heading={heading} />;
-  if (view === "checking")
-    return <Checking message={message} progress={progress} heading={heading} stop={() => { abort.current?.abort("stopped"); go(draft ? "review" : "paste"); }} />;
+  // One machine behind both screens, so it carries on turning when the check starts.
+  if (view === "paste" || view === "checking" || !draft) {
+    const checking = view === "checking";
+    return <>
+      <Machine message={message} progress={checking ? progress : null} bursting={bursting} />
+      {checking ? <Checking message={message} progress={progress} heading={heading} stop={() => { abort.current?.abort("stopped"); go(draft ? "review" : "paste"); }} />
+        : <Paste message={message} setMessage={setMessage} check={() => run(message)} heading={heading} />}
+    </>;
+  }
 
-  const d = draft!;
+  const d = draft;
   const n = counts(d);
   const tabs = [["review", "Review", n.confirmed + n.unclear + n.missing], ["questions", "Questions", openQuestions(d).length], ["brief", "Brief", null]] as const;
   const answer = (questionId: string | null) => {

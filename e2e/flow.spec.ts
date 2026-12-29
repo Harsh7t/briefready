@@ -120,15 +120,22 @@ test("no accessibility violations on any screen", async ({ page }, info) => {
   await accessible(page);
 });
 
-test("the dial turns around its own centre", async ({ page }) => {
+test("the form works when 3D is not available", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.addInitScript(() => { HTMLCanvasElement.prototype.getContext = () => null; });
   await page.goto("/");
-  await page.waitForTimeout(1500);
-  const off = await page.evaluate(() => {
-    const centre = (q: string) => { const b = document.querySelector(q)!.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; };
-    const [a, b] = [centre(".glass"), centre(".ticks")];
-    return Math.hypot(a[0] - b[0], a[1] - b[1]);
-  });
-  expect(off).toBeLessThan(2);
+  await expect(page.locator("canvas")).toHaveCount(0);
+  await page.getByLabel("Paste one client message").fill("I need a modern shop for my studio.");
+  await expect(page.getByRole("button", { name: "Check this message" })).toBeEnabled();
+  expect(errors).toEqual([]);
+});
+
+test("the story scrolls to the brief and back to the form", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Paste a message" }).click();
+  await expect(page.getByLabel("Paste one client message")).toBeFocused();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 });
 
 test("the client's words are shown as text, never as HTML", async ({ page }) => {
