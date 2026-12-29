@@ -1,0 +1,106 @@
+# BriefReady
+
+Paste a client's message. See what they confirmed, what is unclear and what is missing. Get the questions to send back, and copy an editable brief.
+
+Built by team **syntaxerror** for the CodeOfDuty Hackathon, Round 2.
+
+**Status, 29 December 2026:** the workflow is built and tested with fixed AI output. It has not yet run against the live AI, and it is not deployed.
+
+## The idea: the Assumption Diff
+
+A missing decision leaves no words to quote. It only shows up in what a builder would have to assume. So one AI call assumes everything on purpose, and we subtract what the client actually said. What is left is held back from the brief and turned into questions.
+
+**AI proposes a label. Checks can only lower it. Only a person can raise it.**
+
+## Set up
+
+Needs Node 22.18 or later, and Google Chrome for the browser tests.
+
+```bash
+npm install
+cp .env.example .env.local   # then add a paid-tier Gemini key
+npm run dev
+```
+
+| Command | What it does |
+|---|---|
+| `npm test` | Tests the code that decides things, and the pipeline with a stand-in for the AI |
+| `npm run check` | Builds, then runs unit tests, type check, and desktop and phone browser tests at the same time |
+| `BASE_URL=https://… npx playwright test` | Runs the browser tests against a deployed site |
+| `npm run eval -- tuning` | Runs BriefReady and the baseline on a message set. See [eval/README.md](eval/README.md) |
+
+## How it works
+
+| Step | Who | What | File |
+|---|---|---|---|
+| Prepare | Code | Checks length. Masks emails and phone numbers with same-length text | `lib/text.ts` |
+| Read | AI | Lists what the client stated, each with an exact quote | `lib/prompts.ts` |
+| Guess | AI, at the same time | Drafts the full build, assumptions included | `lib/prompts.ts` |
+| Find the quote | Code | Finds each quote's position. Only whitespace and quote-mark differences are allowed | `lib/text.ts` |
+| Challenge | AI | Does each quote prove its line? What conflicts? Which line covers each guess? Drafts questions | `lib/prompts.ts` |
+| Label and rank | Code | Verifies every link, lowers labels, subtracts, orders the questions | `lib/label.ts` |
+
+`lib/pipeline.ts` runs the steps, `lib/draft.ts` holds everything a person can do to the result, and `components/` is the screen.
+
+### Main decisions
+
+- **Four checks for Confirmed.** The words exist, they are firm (no "maybe" or "if" in the sentence, and a "no" stays an exclusion), they prove the line, and nothing conflicts. An answer the AI leaves out counts as a failed check.
+- **A guess is removed only if exactly one Confirmed line covers it** and the two share a real word. Any doubt holds it back.
+- **A line without real words becomes a guess.** If the AI "quotes" something that is not in the message, it is held back like any other assumption.
+- **Five basics are always checked by code:** pages, features, content, deadline, finish.
+- **Question order is a fixed rule:** changes what is built, then can delay the launch, then decides when it is done. Within a group, the question that settles more open items goes first. Budget, hosting, contact inbox and style go with the quote.
+- **Recording an answer uses no AI.** A person confirms each line, and the client's words and date stay with it.
+- **No database and no accounts.** One pasted message does not need them.
+
+### When things fail
+
+| Problem | What happens |
+|---|---|
+| Fewer than four words | No AI call. The five basics with starter questions |
+| Over 8,000 characters | Refused with a clear message, never cut |
+| Broken AI output | One retry, then bad lines are left out and counted on screen |
+| Read fails, the AI is down, slow or over quota | Manual mode: vague words marked, add lines from the client's words, blank brief |
+| Guess fails | The five basics with ready-made questions |
+| Challenge fails | Nothing is Confirmed. Quoted lines show as Unclear, "Not checked" |
+
+## Privacy and security
+
+- Message text is not stored or logged on our server. Drafts are kept in the visitor's own browser.
+- Common email and phone formats are masked before the AI call. This does not catch every private detail, so the page asks people to remove anything confidential.
+- Google's Interactions API keeps requests for 55 days on the paid tier unless told otherwise, so we send `store: false`. Google still logs paid-tier prompts for a limited time to detect abuse, and says it does not use them to improve its products ([terms](https://ai.google.dev/gemini-api/terms)).
+- The message is treated as data and shown as plain text. The AI has no tools or links, and a hostile message still needs words that pass the checks.
+- The key stays on the server.
+- **Not set up yet:** a per-visitor request limit, to be added as a Vercel firewall rule at deployment.
+
+## Evaluation
+
+Not run yet. No results are claimed. The method is in [eval/README.md](eval/README.md): two people mark each message before any AI sees it, and judges compare BriefReady with a one-prompt baseline without knowing which is which.
+
+## User feedback
+
+None collected yet.
+
+## Known limits
+
+- English only, one message at a time.
+- Hedge words lower every quote in the same sentence. "I need a menu and maybe a blog" makes the menu Unclear too. We prefer a false alarm, which costs one click.
+- If the same words appear twice, the first place is highlighted.
+- It cannot tell whether a client means what they wrote. A brief is not a contract.
+
+## What we used
+
+- **AI model in the product:** Google Gemini (`gemini-3.8-flash`), through `@google/genai`
+- **Libraries:** Next.js, React, Zod. For development: TypeScript, Vitest, Playwright
+- **Fonts:** Commissioner and Charis SIL, SIL Open Font License, served from our own site
+- **Hosting:** Vercel (planned)
+- **Templates or earlier code:** none
+- **AI assistance:** Claude (Anthropic), through Claude Code, wrote most of the code, tests and documentation in this repository, directed by the team
+
+## Who did what
+
+Each member writes their own entry about work they actually did.
+
+- **Harshit Kumar Sengar** (team lead, backend): to be written
+- **Yury Trochin** (AI, evaluation): to be written
+- **Akshat Prasad** (frontend): to be written
+- **Alisha Rawat** (design, research): to be written
