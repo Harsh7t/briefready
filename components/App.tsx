@@ -46,6 +46,7 @@ export default function App() {
   const [said, setSaid] = useState("");
   const [answering, setAnswering] = useState<string | null>(null);
   const [selected, setSelected] = useState<string | null>(null);
+  const [fresh, setFresh] = useState(false); // play the highlighter once, on a new result
   const [undo, setUndo] = useState<Draft | null>(null);
   const abort = useRef<AbortController | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -73,10 +74,12 @@ export default function App() {
     } catch {} // storage blocked or full: the page still works, it just will not survive a refresh
   }, [ready, draft, notes, greeting]);
 
-  const go = useCallback((next: View) => {
+  /** Change screen. The heading takes focus, unless we are jumping to a reply box that takes it instead. */
+  const go = useCallback((next: View, toTop = true) => {
     setView(next);
     setSaid("");
-    requestAnimationFrame(() => {
+    setFresh(false);
+    if (toTop) requestAnimationFrame(() => {
       window.scrollTo(0, 0);
       heading.current?.focus();
     });
@@ -113,6 +116,7 @@ export default function App() {
     setNotes("");
     setGreeting(GREETING);
     go("review");
+    setFresh(true);
   }
   function startOver() {
     if (!window.confirm("Start a new message? This draft will be deleted from your browser.")) return;
@@ -134,7 +138,7 @@ export default function App() {
   const tabs = [["review", "Review", n.confirmed + n.unclear + n.missing], ["questions", "Questions", openQuestions(d).length], ["brief", "Brief", null]] as const;
   const answer = (questionId: string | null) => {
     setAnswering(questionId);
-    go("questions");
+    go("questions", !questionId);
   };
   return (
     <>
@@ -150,7 +154,7 @@ export default function App() {
       <main>
         {d.notices.map((x) => <p className="notice" key={x}>{x}</p>)}
         {d.mode === "manual" && <p className="notice act"><button className="btn small" onClick={() => window.confirm("Run the AI check again? It replaces this draft.") && run(d.message)}>Try the AI check again</button></p>}
-        {view === "review" && <Review draft={d} change={change} answer={answer} selected={selected} select={setSelected} heading={heading} next={() => go("questions")} />}
+        {view === "review" && <Review fresh={fresh} draft={d} change={change} answer={answer} selected={selected} select={setSelected} heading={heading} next={() => go("questions")} />}
         {view === "questions" && <Questions draft={d} change={change} greeting={greeting} setGreeting={setGreeting} answering={answering} setAnswering={setAnswering} heading={heading} next={() => go("brief")} />}
         {view === "brief" && <Brief draft={d} change={change} answer={answer} notes={notes} setNotes={setNotes} heading={heading} />}
       </main>

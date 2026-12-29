@@ -90,7 +90,7 @@ None collected yet.
 ## What we used
 
 - **AI model in the product:** Google Gemini (`gemini-3.8-flash`), through `@google/genai`
-- **Libraries:** Next.js, React, Zod. For development: TypeScript, Vitest, Playwright
+- **Libraries:** Next.js, React, Zod. For development: TypeScript, Vitest, Playwright, axe-core
 - **Fonts:** Commissioner and Charis SIL, SIL Open Font License, served from our own site
 - **Hosting:** Vercel (planned)
 - **Templates or earlier code:** none

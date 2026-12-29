@@ -6,6 +6,8 @@ import type { Draft, Item, Question } from "../lib/schema.ts";
 import { findHedge, findVague } from "../lib/text.ts";
 import { type Change, CopyButton, Key, niceDate } from "./bits.tsx";
 
+const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 16 16" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden><path d={d} /></svg>;
+
 const today = () => new Date().toLocaleDateString("en-CA"); // yyyy-mm-dd in local time
 
 function Settle({ draft, item, reply, date, change }: { draft: Draft; item: Item; reply: string; date: string; change: Change }) {
@@ -82,10 +84,12 @@ export default function Questions({ draft, change, greeting, setGreeting, answer
               {answering === q.id
                 ? <Answer {...{ draft, q, last, change }} remember={setLast} close={() => setAnswering(null)} />
                 : <div className="actions">
-                    <button className="btn small" onClick={() => setAnswering(q.id)}>Record the answer</button>
-                    <button className="btn small plain" disabled={k === 0} aria-label={`Move question ${k + 1} up`} onClick={() => change(moveQuestion(draft, q.id, -1))}>Up</button>
-                    <button className="btn small plain" disabled={k === qs.length - 1} aria-label={`Move question ${k + 1} down`} onClick={() => change(moveQuestion(draft, q.id, 1))}>Down</button>
-                    <button className="btn small plain" aria-label={`Remove question ${k + 1}`} onClick={() => change(updateQuestion(draft, q.id, { removed: true }), "Question removed. What it asks about stays open in the brief.")}>Remove</button>
+                    <button className="btn small plain" onClick={() => setAnswering(q.id)}>Record the answer</button>
+                    <span className="tools">
+                      <button disabled={k === 0} title="Move up" aria-label={`Move question ${k + 1} up`} onClick={() => change(moveQuestion(draft, q.id, -1))}><Icon d="M8 13V3M3.5 7.5 8 3l4.5 4.5" /></button>
+                      <button disabled={k === qs.length - 1} title="Move down" aria-label={`Move question ${k + 1} down`} onClick={() => change(moveQuestion(draft, q.id, 1))}><Icon d="M8 3v10M3.5 8.5 8 13l4.5-4.5" /></button>
+                      <button title="Remove" aria-label={`Remove question ${k + 1}`} onClick={() => change(updateQuestion(draft, q.id, { removed: true }), "Question removed. What it asks about stays open in the brief.")}><Icon d="m4 4 8 8M12 4l-8 8" /></button>
+                    </span>
                   </div>}
             </div>
           </li>
@@ -94,19 +98,28 @@ export default function Questions({ draft, change, greeting, setGreeting, answer
     </ol>
   );
   return (
-    <div className="narrow">
-      <h1 ref={heading} tabIndex={-1}>Questions for your client</h1>
-      {!open.length && <p className="lead">{removed.length ? "You removed every open question. Put one back below to ask it." : "Nothing is open. Your brief is based on what the client has said."}</p>}
+    <div className="asking">
+      <div className="top">
+        <h1 ref={heading} tabIndex={-1}>Questions for your client</h1>
+        <p className="lead">{first.length ? "Answers that change what gets built come first, then what can delay the launch, then when it is done." : open.length ? "Everything that changes the build is settled. These can go with your quote."
+          : removed.length ? "You removed every open question. Put one back below to ask it." : "Nothing is open. Your brief is based on what the client has said."}</p>
+      </div>
       {first.length > 0 && <>
-        <p className="lead">Send these first. Answers that change what gets built come first, then what can delay the launch, then when it is done.</p>
-        <label className="greet">Opening line<input value={greeting} onChange={(e) => setGreeting(e.target.value)} /></label>
-        {list(first)}
-        <CopyButton text={questionsText(greeting, first)}>{first.length === 1 ? "Copy the question" : `Copy all ${first.length}`}</CopyButton>
+        <section className="first" aria-label="Send first">{list(first)}</section>
+        <aside className="outbox">
+          <h2>Your message to the client</h2>
+          <label><span className="sr">Opening line</span><textarea value={greeting} onChange={(e) => setGreeting(e.target.value)} /></label>
+          <ol className="preview">{first.map((q) => <li key={q.id}>{q.text}</li>)}</ol>
+          <CopyButton text={questionsText(greeting, first)}>{first.length === 1 ? "Copy the message" : `Copy all ${first.length}`}</CopyButton>
+          <p className="mut">Nothing is sent for you. Paste it into the chat or email you already use.</p>
+        </aside>
       </>}
-      {later.length > 0 && <section><h2>Raise with your quote</h2>{list(later)}<CopyButton text={questionsText("", later)}>{later.length === 1 ? "Copy the question" : `Copy these ${later.length}`}</CopyButton></section>}
+      <div className="rest">
+      {later.length > 0 && <section><div className="title"><h2>Raise with your quote</h2><CopyButton text={questionsText("", later)}>{later.length === 1 ? "Copy the question" : `Copy these ${later.length}`}</CopyButton></div>{list(later)}</section>}
       {removed.length > 0 && <section><h2>Removed</h2><ul className="plainlist">{removed.map((q) => <li key={q.id}><span>{q.text}</span><button className="btn small plain" onClick={() => change(updateQuestion(draft, q.id, { removed: false }), "Question put back.")}>Put back</button></li>)}</ul></section>}
       {answered.length > 0 && <section><h2>Settled by the client</h2><ul className="plainlist">{answered.map((i) => <li key={i.id}><span><Key of="confirmed" />{i.text}<br /><span className="q quote">“{i.answer!.text}”</span> <span className="origin">{niceDate(i.answer!.date)}</span></span></li>)}</ul></section>}
       <p className="onward"><button className="btn" onClick={next}>See the brief</button></p>
+      </div>
     </div>
   );
 }

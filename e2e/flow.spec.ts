@@ -1,5 +1,6 @@
 // The whole path in a real browser. The AI's answers are fixed here, in the test only, by
 // running the real pipeline on saved AI output and returning it in place of /api/check.
+import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 import { BAKERY } from "../lib/example.ts";
 import type { Generate } from "../lib/gemini.ts";
@@ -24,6 +25,7 @@ async function paste(page: Page, text?: string) {
   await page.getByRole("button", { name: "Check this message" }).click();
 }
 const heading = (page: Page, name: string) => page.getByRole("heading", { name });
+const accessible = async (page: Page) => expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(" | ")}`)).toEqual([]);
 const noSideScroll = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
 
 test("paste to copied brief", async ({ page, context, baseURL }, info) => {
@@ -41,6 +43,7 @@ test("paste to copied brief", async ({ page, context, baseURL }, info) => {
   await expect(page.locator("mark.on")).toHaveText("I’ll send the photos");
   await expect(page.locator("mark.on")).toBeInViewport();
   await noSideScroll(page);
+  await page.waitForFunction(() => document.getAnimations().length === 0); // let the highlighter finish
   await page.screenshot({ path: `test-results/shots/${info.project.name}-2-review.png`, fullPage: true });
 
   await page.getByRole("button", { name: "See the 8 questions" }).click();
@@ -89,6 +92,32 @@ test("paste to copied brief", async ({ page, context, baseURL }, info) => {
   await page.reload(); // drafts survive a refresh
   await expect(heading(page, "Confirmed, 8")).toBeVisible();
   expect(errors).toEqual([]);
+});
+
+test("no accessibility violations on any screen", async ({ page }, info) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await accessible(page);
+  let release = () => {};
+  const held = new Promise<void>((r) => (release = r));
+  await page.route("**/api/check", async (route) => {
+    await held;
+    await route.fulfill({ body: JSON.stringify({ type: "result", draft: await check(BAKERY, fixed()) }) + "\n" });
+  });
+  await paste(page);
+  await expect(heading(page, "Checking the message")).toBeVisible();
+  await page.screenshot({ path: `test-results/shots/${info.project.name}-0-checking.png` });
+  await accessible(page);
+  release();
+  await page.getByRole("button", { name: "Cart with order tracking" }).click();
+  await page.getByRole("button", { name: /^How ordering works/ }).click();
+  await accessible(page);
+  await page.getByRole("button", { name: "Go to this question" }).click();
+  await expect(page.getByLabel("Paste the client’s reply")).toBeFocused();
+  await expect(page.getByLabel("Paste the client’s reply")).toBeInViewport();
+  await accessible(page);
+  await page.getByRole("button", { name: "Brief", exact: true }).click();
+  await accessible(page);
 });
 
 test("the client's words are shown as text, never as HTML", async ({ page }) => {

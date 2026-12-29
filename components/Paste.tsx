@@ -14,12 +14,14 @@ export default function Paste({ message, setMessage, check, heading }: { message
       <div className="intro">
         <h1 ref={heading} tabIndex={-1}>BriefReady</h1>
         <p className="promise">A client’s message becomes a brief that shows what they said, and what they didn’t.</p>
-        <ul className="legend">
-          <li><Key of="confirmed" /><span><b>Confirmed</b> by their exact words</span></li>
-          <li><Key of="unclear" /><span><b>Unclear</b>, said but not settled</span></li>
-          <li><Key of="missing" /><span><b>Missing</b>, never mentioned</span></li>
-          <li><Key of="guess" /><span><b>Held back</b>, a guess kept out of your brief</span></li>
-        </ul>
+        <figure className="specimen">
+          <p className="q">I need a <span className="unclear">modern</span> <span className="confirmed">website for my bakery</span> with <span className="confirmed">our menu.</span> <span className="unclear">Maybe online orders.</span> <span className="tbc">live by when?</span></p>
+          <figcaption>
+            <span><Key of="confirmed" />Confirmed by their words</span>
+            <span><Key of="unclear" />Said, but unclear</span>
+            <span><Key of="missing" />Never mentioned</span>
+          </figcaption>
+        </figure>
       </div>
       <form className="sheet" onSubmit={(e) => { e.preventDefault(); check(); }}>
         <label htmlFor="message">Paste one client message</label>
@@ -52,8 +54,8 @@ const STATUS = { done: "Done", running: "Working", failed: "Did not finish", wai
 
 export function Checking({ message, progress, stop, heading }: { message: string; progress: Progress; stop: () => void; heading: Heading }) {
   return (
-    <main className="checking">
-      <div>
+    <main className="paste checking">
+      <div className="intro">
         <h1 ref={heading} tabIndex={-1}>Checking the message</h1>
         <ol className="steps">
           {STEPS.map((s) => {
@@ -63,7 +65,7 @@ export function Checking({ message, progress, stop, heading }: { message: string
         </ol>
         <button className="btn plain" onClick={stop}>Stop</button>
       </div>
-      <blockquote className="q message">{message}</blockquote>
+      <div className="sheet"><h2>Client’s message</h2><blockquote className="q message">{message}</blockquote></div>
     </main>
   );
 }
