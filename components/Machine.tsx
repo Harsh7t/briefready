@@ -35,7 +35,7 @@ export default function Machine({ message, progress, bursting }: { message: stri
     const onScroll = () => {
       const p = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight);
       engine.setScroll(p);
-      setInStory(p > 0.12);
+      setInStory(p > 0.04);
     };
     onScroll();
     addEventListener("scroll", onScroll, { passive: true });
