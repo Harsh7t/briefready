@@ -1,6 +1,7 @@
 // The comparison slide 13 promised: the same model, with one good prompt and no checks in code.
 import { z } from "zod";
 import type { Generate } from "../lib/gemini.ts";
+import { toSchema, within } from "../lib/pipeline.ts";
 
 const Output = z.object({
   confirmed: z.array(z.object({ text: z.string(), quote: z.string() })),
@@ -21,7 +22,7 @@ Return:
 Never calculate dates and never invent details.`;
 
 export async function baseline(message: string, generate: Generate): Promise<Baseline> {
-  const { $schema: _, ...schema } = z.toJSONSchema(Output);
-  const ask = async () => Output.parse(JSON.parse(await generate({ system: PROMPT, input: JSON.stringify({ message }), schema, signal: AbortSignal.timeout(60_000) })));
-  return ask().catch(ask); // one retry, the same as BriefReady gets
+  const ask = async (backup: boolean) =>
+    Output.parse(JSON.parse(await within(60_000, undefined, (signal) => generate({ system: PROMPT, input: JSON.stringify({ message }), schema: toSchema(Output), signal, backup }))));
+  return ask(false).catch(() => ask(true)); // one retry on the backup model, the same as BriefReady gets
 }

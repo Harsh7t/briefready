@@ -26,6 +26,7 @@ Rules:
 - If the client says they do not want something, use kind exclude and name the thing itself: "No online payments for now" is "Online payments, for now".
 - If two statements disagree, list both as separate lines. Do not resolve them.
 - Include hesitant statements such as "maybe a blog". Do not decide whether they count.
+- Leave out what is not about the work: greetings, how to reach the client, the story of what went wrong before, and questions to the freelancer such as "How much?". An email or phone number counts only if the client says the site should use it.
 - Do not add anything the client did not say. Do not calculate dates.
 
 ${AREA_GUIDE}`;
@@ -51,6 +52,6 @@ Return:
 2. conflicts: groups of lines that cannot all be true, or that point to different answers to the same decision, such as "Just one page" and "The About page". title: the decision in 2 to 6 words, such as "One page or several". Lines that merely differ are not conflicts.
 3. covers: one for every guess. lineId is the line that already states this guess completely. Use null if no line does, if the guess adds any detail the client did not give, or if you are unsure.
 4. missing: decisions the client has not made and has not mentioned at all, which would change the price, the work or the handover of THIS project. 2 to 8 words each, such as "Who provides text and prices". Give each an id (M1, M2, ...). Guesses with lineId null usually point to one. Do not repeat a decision that an unclear or conflicting line already covers. At most 8, most important first.
-5. questions: what the freelancer should ask the client. Each question settles one decision, and names in lineIds, missingIds and guessIds everything its answer would settle. Every line that is hesitant, vague, conflicting or not proven, every missing decision, and every guess with lineId null must be in exactly one question. Combine closely related items. Friendly, plain, specific to this message, one or two sentences, answerable in a chat reply. Offer two concrete options when that helps. Mention the client's own words when they conflict. Never suggest that something is already agreed when it is not.
+5. questions: what the freelancer should ask the client. Each question settles one decision, never two joined with "also", and names in lineIds, missingIds and guessIds everything its answer would settle. Every line that is hesitant, vague, conflicting or not proven, every missing decision, and every guess with lineId null must be in exactly one question. Combine items only when one answer settles them all. Friendly, plain, specific to this message, one or two sentences, answerable in a chat reply. Offer two concrete options when that helps. Mention the client's own words when they conflict. Never suggest that something is already agreed when it is not.
 
 ${AREA_GUIDE}`;

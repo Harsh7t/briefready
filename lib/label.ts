@@ -63,6 +63,9 @@ export function firmness(message: string, item: Pick<Item, "spans" | "text" | "k
   const hedge = around.map(findHedge).find(Boolean);
   if (hedge) reasons.push(`The client said “${hedge}”.`);
 
+  // "Can we also have a login?" is a wish to discuss, not a decision.
+  if (around.some((s) => s.trimEnd().endsWith("?"))) reasons.push("The client asked this as a question.");
+
   // A "no" must stay an exclusion, and an exclusion needs a "no".
   const wordsSayNo = item.spans.some((s) => quoteIsNegated(message, s));
   if (wordsSayNo !== (item.kind === "exclude" || isNegated(item.text)))
@@ -72,6 +75,7 @@ export function firmness(message: string, item: Pick<Item, "spans" | "text" | "k
   const vagueQuote = findVague(quote);
   const vagueText = findVague(item.text);
   if (item.area === "deadline" && !hasExactDate(quote)) reasons.push("No exact date was given.");
+  else if (item.area === "budget" && !/\d/.test(quote)) reasons.push("No amount was given.");
   else if (vagueQuote.length && (vagueText.length || ["style", "budget", "deadline"].includes(item.area)))
     reasons.push(`“${vagueQuote[0].word}” can mean different things.`);
   return reasons;
@@ -167,9 +171,23 @@ export function assemble(
     const q = addQuestion(d.area, plain(d.text));
     for (const x of [...lines, ...its]) x.questionId = q.id;
   }
-  for (const x of [...open(), ...guesses]) if (!x.questionId) x.questionId = (questions.find((q) => q.area === x.area) ?? addQuestion(x.area)).id;
+  // Never ask "Which pages do you need?" when the client has said. Guesses left over in a settled area are checked together.
+  const settled = (area: Area) => area === "other" || items.some((i) => i.area === area && i.label === "confirmed");
+  for (const x of open()) if (!x.questionId) x.questionId = (questions.find((q) => q.area === x.area) ?? addQuestion(x.area)).id;
+  const loose: Guess[] = [];
+  for (const g of guesses) {
+    if (g.questionId) continue;
+    const q = questions.find((q) => q.area === g.area);
+    if (!q && settled(g.area)) loose.push(g);
+    else g.questionId = (q ?? addQuestion(g.area)).id;
+  }
+  if (loose.length) {
+    const q = addQuestion("finish", `Is this what you expect, or should anything change? ${loose.map((g) => g.text).join("; ")}.`);
+    newMissing("finish", "Smaller details to agree").questionId = q.id;
+    for (const g of loose) g.questionId = q.id;
+  }
   // A question must have a line to settle, or answering it would change nothing.
-  for (const q of questions) if (!open().some((i) => i.questionId === q.id)) newMissing(q.area).questionId = q.id;
+  for (const q of questions) if (!open().some((i) => i.questionId === q.id)) newMissing(q.area, settled(q.area) ? `Not agreed: ${guesses.find((g) => g.questionId === q.id)!.text}` : undefined).questionId = q.id;
 
   const all = [...items, ...missing.values()];
   const position = (q: Question) => Math.min(...all.filter((i) => i.questionId === q.id).map((i) => i.spans[0]?.start ?? Infinity));

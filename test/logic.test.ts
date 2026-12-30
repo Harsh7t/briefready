@@ -63,6 +63,13 @@ describe("firm words", () => {
     expect(reasons("We don’t have a logo.", { text: "Client has no logo", quotes: ["don't have a logo"] })).toHaveLength(0);
     expect(quoteIsNegated("No shop. I want a blog.", findQuote("No shop. I want a blog.", "a blog")!)).toBe(false);
   });
+  it("never confirms a question, or a budget without an amount", () => {
+    expect(reasons("Can we have a blog?", {})).toEqual(["The client asked this as a question."]);
+    expect(reasons("Any ideas? I want a blog.", {})).toHaveLength(0);
+    expect(reasons("Keep the cost low.", { text: "Low cost", quotes: ["the cost low"], area: "budget" })).toEqual(["No amount was given."]);
+    expect(reasons("The budget is 40,000 rupees.", { text: "Budget of 40,000 rupees", quotes: ["40,000 rupees"], area: "budget" })).toHaveLength(0);
+    expect(reasons("Like the big ones but simpler.", { text: "Simpler", quotes: ["simpler"], area: "style" })).toHaveLength(1);
+  });
   it("never accepts a relative date", () => {
     expect(hasExactDate("next month")).toBe(false);
     expect(hasExactDate("in 2 weeks")).toBe(false);
@@ -157,6 +164,24 @@ describe("subtraction", () => {
     const d = assemble(m, locate(m, lines, [...g, { text: "SEO setup", area: "other" }]), ok);
     for (const x of [...d.items.filter((i) => i.label !== "confirmed"), ...d.guesses]) expect(d.questions.some((q) => q.id === x.questionId)).toBe(true);
     for (const q of d.questions) expect(d.items.some((i) => i.questionId === q.id && i.label !== "confirmed")).toBe(true);
+  });
+});
+
+describe("loose ends", () => {
+  it("never become an empty Other details line", () => {
+    const m = "I want a blog for my shop.";
+    const g = [{ text: "Training video", area: "other" as const }];
+    const alone = assemble(m, locate(m, [line({})], g), ok);
+    const asked = assemble(m, locate(m, [line({})], g), { ...ok, questions: [{ text: "Do you need training?", area: "other", lineIds: [], missingIds: [], guessIds: ["G1"] }] });
+    for (const d of [alone, asked]) expect(d.items.map((i) => i.text)).not.toContain("Other details");
+    expect(asked.items.map((i) => i.text)).toContain("Not agreed: Training video");
+  });
+  it("never ask again about something the client already settled", () => {
+    const m = "I want a home page and a contact page.";
+    const pages = [line({ text: "Home page", quotes: ["a home page"], area: "pages" }), line({ text: "Contact page", quotes: ["a contact page"], area: "pages" })];
+    const d = assemble(m, locate(m, pages, [{ text: "Three pages with an About page", area: "pages" }]), ok);
+    expect(d.items.map((i) => i.text)).not.toContain("Which pages are needed");
+    expect(d.questions.some((q) => q.text.includes("Three pages with an About page"))).toBe(true);
   });
 });
 

@@ -114,10 +114,10 @@ const WHEN = "The actual date.";
 const COST = "The amount they can spend.";
 const VAGUE: [RegExp, string][] = [
   [/modern|clean|sleek|elegant|beautiful|nice|attractive|stylish|polished|professional|premium|minimal(?:ist|istic)?|good[- ]looking|eye[- ]catching|high[- ]quality|fresh|cool/, LOOK],
-  [/simple|basic|standard|normal|straightforward/, "What is left out. Simple to use, or small to build?"],
-  [/easy|easily|user[- ]friendly|intuitive|seamless|smooth/, EASE],
-  [/asap|as soon as possible|soon|quick|quickly|fast|urgent|urgently|immediately|next (?:week|month|year)|end of (?:the )?(?:week|month|year)/, WHEN],
-  [/affordable|cheap|cheaply|reasonable|budget[- ]friendly|low[- ]cost|low budget|not too expensive|good price/, COST],
+  [/simple|simpler|simplest|basic|standard|normal|straightforward/, "What is left out. Simple to use, or small to build?"],
+  [/easy|easier|easily|user[- ]friendly|intuitive|seamless|smooth/, EASE],
+  [/asap|as soon as possible|soon|quick|quickly|fast|faster|urgent|urgently|immediately|next (?:week|month|year)|end of (?:the )?(?:week|month|year)/, WHEN],
+  [/affordable|cheap|cheaper|cheaply|reasonable|budget[- ]friendly|low[- ]cost|low budget|not too expensive|good price/, COST],
   [/etc|and so on|a few|several|some|the usual|things like that/, "Exactly which ones, and how many."],
 ];
 export type VagueWord = Span & { word: string; leavesOpen: string };

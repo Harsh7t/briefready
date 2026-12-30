@@ -4,7 +4,7 @@ Paste a client's message. See what they confirmed, what is unclear and what is m
 
 Built by team **syntaxerror** for the CodeOfDuty Hackathon, Round 2.
 
-**Status, 29 December 2026:** the workflow is built and tested with fixed AI output. It has not yet run against the live AI, and it is not deployed.
+**Status, 30 December 2026:** the workflow is built. It has run on a handful of made-up messages with the live AI, using the lighter Gemini models. It is not deployed, and the evaluation has not been run.
 
 ## The idea: the Assumption Diff
 
@@ -58,7 +58,8 @@ npm run dev
 |---|---|
 | Fewer than four words | No AI call. The five basics with starter questions |
 | Over 8,000 characters | Refused with a clear message, never cut |
-| Broken AI output | One retry, then bad lines are left out and counted on screen |
+| The main model is overloaded, slow, or returns broken output | One more try on a lighter backup model |
+| Output is still broken | Bad lines are left out and counted on screen |
 | Read fails, the AI is down, slow or over quota | Manual mode: vague words marked, add lines from the client's words, blank brief |
 | Guess fails | The five basics with ready-made questions |
 | Challenge fails | Nothing is Confirmed. Quoted lines show as Unclear, "Not checked" |
@@ -89,7 +90,7 @@ None collected yet.
 
 ## What we used
 
-- **AI model in the product:** Google Gemini (`gemini-3.8-flash`), through `@google/genai`
+- **AI model in the product:** Google Gemini (`gemini-3.8-flash`, with `gemini-3.5-flash-lite` as the backup), through `@google/genai`
 - **Libraries:** Next.js, React, Zod, anime.js and three.js (both MIT). For development: TypeScript, Vitest, Playwright, axe-core
 - **Fonts:** Barlow and Charis SIL, SIL Open Font License, served from our own site
 - **Visual inspiration:** the dark, instrument-like style of animejs.com. The 3D machine is our own model

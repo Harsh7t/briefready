@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { BAKERY } from "../lib/example.ts";
 import { counts } from "../lib/draft.ts";
 import type { Generate } from "../lib/gemini.ts";
@@ -29,6 +29,23 @@ describe("the pipeline", () => {
     expect(counts(d)).toEqual({ confirmed: 6, unclear: 5, missing: 4, heldBack: 8 });
     expect(d.notices).toEqual([]);
     expect(steps.filter((s) => s.endsWith("done"))).toHaveLength(6);
+  });
+  it("gives up on an AI that never answers and ignores being stopped, trying the backup model first", async () => {
+    vi.useFakeTimers();
+    try {
+      const backups: unknown[] = [];
+      const result = check(BAKERY, ({ backup }) => (backups.push(backup), new Promise(() => {}))).catch((e) => e.message);
+      await vi.advanceTimersByTimeAsync(46_000);
+      expect(await result).toBe("timed out");
+      expect(backups.sort()).toEqual([false, false, true, true]);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+  it("uses the backup model's answer when the main model is overloaded", async () => {
+    const f = fake();
+    const d = await check(BAKERY, async (call) => (call.backup ? f.generate(call) : Promise.reject(new Error("503"))));
+    expect(counts(d)).toEqual({ confirmed: 6, unclear: 5, missing: 4, heldBack: 8 });
   });
   it("does not call the AI for an almost empty message", async () => {
     const f = fake();

@@ -5,16 +5,32 @@ import { CHALLENGE, GUESS, READ } from "./prompts.ts";
 import { ChallengeOutput, Conflict, Cover, type Draft, GuessLine, GuessOutput, MissingLine, QuestionDraft, ReadLine, ReadOutput, type Step, type StepStatus, Verdict } from "./schema.ts";
 import { countWords, mask } from "./text.ts";
 
-// The host allows 300 seconds. We give up long before that.
-const FIRST_CALLS_MS = 45_000;
-const CHALLENGE_MS = 60_000;
+// How long to wait for the main model, then for the backup. All together under the 120 seconds the route allows.
+type Waits = [main: number, backup: number];
+const FIRST_CALLS: Waits = [25_000, 20_000];
+const CHALLENGE_CALL: Waits = [35_000, 30_000];
 /** Fewer words than this is "almost empty": nothing worth sending to the AI. */
 export const MIN_WORDS = 4;
 
-const toSchema = (s: z.ZodType) => {
-  const { $schema: _, ...rest } = z.toJSONSchema(s);
-  return rest;
-};
+/** The shape only. Length limits make the format too complex for some models, and Zod checks them here anyway. */
+export const toSchema = (s: z.ZodType): object =>
+  JSON.parse(JSON.stringify(z.toJSONSchema(s), (k, v) => (["$schema", "minLength", "maxLength", "minItems", "maxItems"].includes(k) ? undefined : v)));
+
+/** Our own clock. The first live run waited over four minutes because the provider's library missed a timeout signal. */
+export function within<T>(ms: number, outer: AbortSignal | undefined, work: (signal: AbortSignal) => Promise<T>): Promise<T> {
+  const control = new AbortController();
+  return new Promise<T>((resolve, reject) => {
+    const stop = () => {
+      reject(new Error(outer?.aborted ? "stopped" : "timed out"));
+      control.abort();
+    };
+    const timer = setTimeout(stop, ms);
+    outer?.addEventListener("abort", stop, { once: true });
+    if (outer?.aborted) stop();
+    else work(control.signal).then(resolve, reject);
+    control.signal.addEventListener("abort", () => clearTimeout(timer));
+  }).finally(() => control.abort());
+}
 
 /** Check every element separately, so one bad line does not lose the rest. */
 function keepValid<T>(schema: z.ZodType<T>, list: unknown): { good: T[]; bad: number } {
@@ -24,13 +40,13 @@ function keepValid<T>(schema: z.ZodType<T>, list: unknown): { good: T[]; bad: nu
 }
 
 type Parsed<T> = { value: T; bad: number };
-/** Ask, check the shape, and retry once if anything is broken. Then keep the good lines and count the rest. */
-async function ask<T>(generate: Generate, call: Omit<Parameters<Generate>[0], "signal">, signal: AbortSignal, parse: (json: Record<string, unknown>) => Parsed<T>): Promise<Parsed<T>> {
+/** Ask, check the shape, and try the backup model once if anything is broken or late. Then keep the good lines and count the rest. */
+async function ask<T>(generate: Generate, call: Omit<Parameters<Generate>[0], "signal" | "backup">, waits: Waits, outer: AbortSignal | undefined, parse: (json: Record<string, unknown>) => Parsed<T>): Promise<Parsed<T>> {
   let best: Parsed<T> | null = null;
   let failure: unknown;
-  for (let attempt = 0; attempt < 2 && !signal.aborted; attempt++) {
+  for (let attempt = 0; attempt < 2 && !outer?.aborted; attempt++) {
     try {
-      const got = parse(JSON.parse(await generate({ ...call, signal })));
+      const got = parse(JSON.parse(await within(waits[attempt], outer, (signal) => generate({ ...call, signal, backup: attempt > 0 }))));
       if (!got.bad) return got;
       if (!best || got.bad < best.bad) best = got;
     } catch (e) {
@@ -42,8 +58,6 @@ async function ask<T>(generate: Generate, call: Omit<Parameters<Generate>[0], "s
 }
 
 export async function check(message: string, generate: Generate, onStep: (step: Step, status: StepStatus) => void = () => {}, signal?: AbortSignal): Promise<Draft> {
-  const limit = (ms: number) => AbortSignal.any([AbortSignal.timeout(ms), ...(signal ? [signal] : [])]);
-
   onStep("prepare", "running");
   if (countWords(message) < MIN_WORDS) {
     onStep("prepare", "done");
@@ -53,7 +67,6 @@ export async function check(message: string, generate: Generate, onStep: (step: 
   onStep("prepare", "done");
 
   const input = JSON.stringify({ message: masked });
-  const first = limit(FIRST_CALLS_MS);
   const track = async <T>(step: Step, work: Promise<T>) => {
     onStep(step, "running");
     try {
@@ -66,11 +79,11 @@ export async function check(message: string, generate: Generate, onStep: (step: 
     }
   };
   const [read, guess] = await Promise.allSettled([
-    track("read", ask(generate, { system: READ, input, schema: toSchema(ReadOutput) }, first, (j) => {
+    track("read", ask(generate, { system: READ, input, schema: toSchema(ReadOutput) }, FIRST_CALLS, signal, (j) => {
       const { good, bad } = keepValid(ReadLine, j.lines);
       return { value: good, bad };
     })),
-    track("guess", ask(generate, { system: GUESS, input, schema: toSchema(GuessOutput) }, first, (j) => {
+    track("guess", ask(generate, { system: GUESS, input, schema: toSchema(GuessOutput) }, FIRST_CALLS, signal, (j) => {
       const { good, bad } = keepValid(GuessLine, j.guesses);
       return { value: good, bad };
     })),
@@ -94,7 +107,7 @@ export async function check(message: string, generate: Generate, onStep: (step: 
         lines: located.candidates.map((c) => ({ id: c.id, text: c.line.text, kind: c.line.kind, area: c.line.area, quotes: c.line.quotes })),
         guesses: located.guesses.map((g) => ({ id: g.id, text: mask(g.text).masked, area: g.area })),
       });
-      const result = await track("challenge", ask(generate, { system: CHALLENGE, input: work, schema: toSchema(ChallengeOutput) }, limit(CHALLENGE_MS), (j) => {
+      const result = await track("challenge", ask(generate, { system: CHALLENGE, input: work, schema: toSchema(ChallengeOutput) }, CHALLENGE_CALL, signal, (j) => {
         const parts = {
           verdicts: keepValid(Verdict, j.verdicts),
           conflicts: keepValid(Conflict, j.conflicts),
