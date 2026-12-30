@@ -1,6 +1,6 @@
 "use client";
 import type { RefObject } from "react";
-import { BAKERY } from "../lib/example.ts";
+import { EXAMPLE } from "../lib/example.ts";
 import { MAX_CHARS, STEPS, type Step } from "../lib/schema.ts";
 import type { Progress } from "./App.tsx";
 import { Key, tooLong } from "./bits.tsx";
@@ -29,7 +29,7 @@ export default function Paste({ message, setMessage, check, heading }: { message
         </p>
         <div className="row">
           <button className="btn big" disabled={!message.trim() || over}>Check this message</button>
-          <button type="button" className="btn big plain" onClick={() => setMessage(BAKERY)}>Try the bakery example</button>
+          <button type="button" className="btn big plain" onClick={() => setMessage(EXAMPLE)}>Try the hackathon example</button>
         </div>
         <p id="privacy" className="privacy">
           Use a made-up message, or take out anything private first. This text goes to Google Gemini’s free plan, where people may read it and Google may use it to improve its products. We hide common email and phone formats and store nothing on our server. Your draft stays in this browser. English only for now.

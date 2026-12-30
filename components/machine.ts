@@ -3,22 +3,22 @@
 import { animate, createTimeline } from "animejs";
 import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { BAKERY } from "../lib/example.ts";
+import { EXAMPLE } from "../lib/example.ts";
 import { STEPS } from "../lib/schema.ts";
 import { findQuote, findVague } from "../lib/text.ts";
 import type { Progress } from "./App.tsx";
 
 const YELLOW = 0xffde3b, CORAL = 0xff6a4d, LIGHT = 0xf6f4f0, NIGHT = 0x151514, GREY = 0x353330, PEACH = 0xffc9a6;
-const SAID = ["website for my bakery", "our menu", "a contact form", "tell our family story", "No online payments for now", "I’ll send the photos"];
-const UNCLEAR = ["clean, modern", "Just one page", "The About page", "maybe through WhatsApp", "before we open next month", "simple", "affordable"];
-const GUESSES = ["Five separate pages", "Cart with order tracking", "Client writes the menu text", "Admin panel", "Delivery in two weeks", "Two rounds of changes", "Hosting included", "Messages by email"];
+const SAID = ["website for our college hackathon", "the schedule", "a sign-up form", "list the judging criteria", "No online payments for now", "I’ll send the logos"];
+const UNCLEAR = ["clean, modern", "Just one page", "The Rules page", "maybe through Discord", "before registrations open next month", "simple", "affordable"];
+const GUESSES = ["Five separate pages", "Team matching built in", "Client writes the rules text", "Admin panel", "Delivery in two weeks", "Two rounds of changes", "Hosting included", "Sign-ups by email"];
 
 // ---------- Laying the words out in the round window ----------
 type Plate = { text: string; x: number; y: number; w: number; kind: "yes" | "maybe" | ""; line: number; indent: number };
 const ROWS = 13, STEP = 17;
 function layout(message: string): Plate[] {
   const own = message.trim().length > 0;
-  const text = own ? message : BAKERY;
+  const text = own ? message : EXAMPLE;
   // The visitor's own message has only been searched for vague words so far. The example shows a finished check.
   const marks = own
     ? findVague(text).map((v) => ({ start: v.start, end: v.end, kind: "maybe" as const, line: -1 }))

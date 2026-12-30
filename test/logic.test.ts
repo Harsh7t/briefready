@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { BAKERY } from "../lib/example.ts";
 import { assemble, blankDraft, firmness, locate, why } from "../lib/label.ts";
 import { addItem, briefRows, briefText, canConfirm, checklist, confirmItem, counts, editItem, heldBack, markUnclear, moveQuestion, openQuestions, settleItem, settles } from "../lib/draft.ts";
 import type { ReadLine } from "../lib/schema.ts";
 import { findHedge, findQuote, findVague, hasExactDate, mask, quoteIsNegated, unmask } from "../lib/text.ts";
-import { challenge, guesses, read } from "./fixtures/bakery.ts";
+import { BAKERY, challenge, guesses, read } from "./fixtures/bakery.ts";
 
 const at = (m: string, q: string) => { const s = findQuote(m, q); return s && m.slice(s.start, s.end); };
 const build = () => assemble(BAKERY, locate(BAKERY, read, guesses), challenge);

@@ -1,2 +1,2 @@
-export const BAKERY =
-  "Hi! I need a clean, modern website for my bakery. Just one page, with our menu and a contact form. The About page should tell our family story. Customers should be able to order easily, maybe through WhatsApp. No online payments for now. I’ll send the photos. It has to be live before we open next month. Keep it simple and affordable!";
+export const EXAMPLE =
+  "Hi! I need a clean, modern website for our college hackathon. Just one page, with the schedule and a sign-up form. The Rules page should list the judging criteria. Students should be able to form teams easily, maybe through Discord. No online payments for now. I’ll send the logos. It has to be live before registrations open next month. Keep it simple and affordable!";

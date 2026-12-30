@@ -8,11 +8,11 @@ Built by team **syntaxerror** for the CodeOfDuty Hackathon, Round 2.
 
 ![The home page: a form beside a 3D machine carrying the client's words](docs/home.png)
 
-A real check of the bakery example on 30 December 2026. The AI's wording changes a little on every run.
+A real check of the hackathon example on 30 December 2026. The AI's wording changes a little on every run.
 
-![Review: the client's message with 6 confirmed lines, 8 unclear, 6 missing, and 12 assumptions held back](docs/review.png)
+![Review: the client's message with 6 confirmed lines, 8 unclear, 4 missing, and 9 assumptions held back](docs/review.png)
 
-![Questions: the contradiction between "Just one page" and "The About page" is asked about first](docs/questions.png)
+![Questions: the contradiction between "Just one page" and "The Rules page" becomes the second question](docs/questions.png)
 
 ## The idea: the Assumption Diff
 

@@ -1,10 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { BAKERY } from "../lib/example.ts";
 import { counts } from "../lib/draft.ts";
 import type { Generate } from "../lib/gemini.ts";
 import { check } from "../lib/pipeline.ts";
 import { CHALLENGE, GUESS, READ } from "../lib/prompts.ts";
-import { challenge, guesses, read } from "./fixtures/bakery.ts";
+import { BAKERY, challenge, guesses, read } from "./fixtures/bakery.ts";
 
 type Reply = object | string | Error;
 /** A stand-in for the AI. Each prompt gets its own list of replies, and the last one repeats. */

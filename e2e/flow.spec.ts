@@ -2,11 +2,11 @@
 // running the real pipeline on saved AI output and returning it in place of /api/check.
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { BAKERY } from "../lib/example.ts";
+import { EXAMPLE } from "../lib/example.ts";
 import type { Generate } from "../lib/gemini.ts";
 import { check } from "../lib/pipeline.ts";
 import { CHALLENGE, GUESS, READ } from "../lib/prompts.ts";
-import { challenge, guesses, read } from "../test/fixtures/bakery.ts";
+import { BAKERY, challenge, guesses, read } from "../test/fixtures/bakery.ts";
 
 const fixed = (fail?: string): Generate => async ({ system }) => {
   if (system === fail) throw new Error("down");
@@ -18,10 +18,9 @@ async function stub(page: Page, generate: Generate) {
     await route.fulfill({ contentType: "application/x-ndjson", body: JSON.stringify({ type: "result", draft }) + "\n" });
   });
 }
-async function paste(page: Page, text?: string) {
+async function paste(page: Page, text = BAKERY) {
   await page.goto("/");
-  if (text === undefined) await page.getByRole("button", { name: "Try the bakery example" }).click();
-  else await page.getByLabel("Paste one client message").fill(text);
+  await page.getByLabel("Paste one client message").fill(text);
   await page.getByRole("button", { name: "Check this message" }).click();
 }
 const heading = (page: Page, name: string) => page.getByRole("heading", { name });
@@ -35,6 +34,8 @@ test("paste to copied brief", async ({ page, context, baseURL }, info) => {
   await stub(page, fixed());
   await page.goto("/");
   await noSideScroll(page);
+  await page.getByRole("button", { name: "Try the hackathon example" }).click();
+  await expect(page.getByLabel("Paste one client message")).toHaveValue(EXAMPLE);
   await page.screenshot({ path: `test-results/shots/${info.project.name}-1-paste.png` });
   await paste(page);
 
