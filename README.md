@@ -6,7 +6,7 @@ Built by team **syntaxerror** for the CodeOfDuty Hackathon, Round 2.
 
 **Live:** https://briefready-three-woad.vercel.app
 
-**Status, 30 December 2026:** the workflow is built and the site is online. The AI has run on a handful of made-up messages on our own computer, using light Gemini models on the free plan. It is not switched on at the live link yet, so the live link gives the version without AI. The evaluation has not been run.
+**Status, 30 December 2026:** the workflow is built and the site is online. The AI works on the live link, using light Gemini models on the free plan. So far it has only been tried on a handful of made-up messages. The evaluation has not been run.
 
 ![The home page: a form beside a 3D machine carrying the client's words](docs/home.png)
 
