@@ -6,6 +6,14 @@ Built by team **syntaxerror** for the CodeOfDuty Hackathon, Round 2.
 
 **Status, 30 December 2026:** the workflow is built. It has run on a handful of made-up messages with the live AI, using light Gemini models on the free plan. It is not deployed, and the evaluation has not been run.
 
+![The home page: a form beside a 3D machine carrying the client's words](docs/home.png)
+
+A real check of the bakery example on 30 December 2026. The AI's wording changes a little on every run.
+
+![Review: the client's message with 6 confirmed lines, 8 unclear, 6 missing, and 12 assumptions held back](docs/review.png)
+
+![Questions: the contradiction between "Just one page" and "The About page" is asked about first](docs/questions.png)
+
 ## The idea: the Assumption Diff
 
 A missing decision leaves no words to quote. It only shows up in what a builder would have to assume. So one AI call assumes everything on purpose, and we subtract what the client actually said. What is left is held back from the brief and turned into questions.
