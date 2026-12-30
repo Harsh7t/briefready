@@ -3,9 +3,9 @@ import { GoogleGenAI } from "@google/genai";
 
 export type Generate = (call: { system: string; input: string; schema: object; signal: AbortSignal; backup?: boolean }) => Promise<string>;
 
-export const MODEL = process.env.GEMINI_MODEL || "gemini-3.8-flash";
-/** Used for the second try. The main model is sometimes overloaded, and a visitor should not have to wait for it. */
-export const BACKUP = process.env.GEMINI_BACKUP_MODEL || "gemini-3.5-flash-lite";
+export const MODEL = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+/** Used for the second try. Each model has its own free limit, so this also helps when the main one is used up. */
+export const BACKUP = process.env.GEMINI_BACKUP_MODEL || "gemini-3.1-flash-lite";
 let client: GoogleGenAI | undefined;
 
 export const generate: Generate = async ({ system, input, schema, signal, backup }) => {
@@ -14,7 +14,7 @@ export const generate: Generate = async ({ system, input, schema, signal, backup
   const result = await client.interactions.create(
     {
       model: backup ? BACKUP : MODEL,
-      // The API keeps requests for 55 days unless this is false. Our privacy note depends on it.
+      // Do not ask the API to keep the conversation. On the free plan Google may still keep and review it, and the page says so.
       store: false,
       system_instruction: system,
       input,

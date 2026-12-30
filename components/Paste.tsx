@@ -32,7 +32,7 @@ export default function Paste({ message, setMessage, check, heading }: { message
           <button type="button" className="btn big plain" onClick={() => setMessage(BAKERY)}>Try the bakery example</button>
         </div>
         <p id="privacy" className="privacy">
-          Google Gemini processes this text and keeps it for a limited time to detect abuse. We hide common email and phone formats first and store nothing on our server. Your draft stays in this browser. Please remove anything confidential. English only for now.
+          Use a made-up message, or take out anything private first. This text goes to Google Gemini’s free plan, where people may read it and Google may use it to improve its products. We hide common email and phone formats and store nothing on our server. Your draft stays in this browser. English only for now.
         </p>
       </form>
       </div>

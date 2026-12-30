@@ -4,7 +4,7 @@ Paste a client's message. See what they confirmed, what is unclear and what is m
 
 Built by team **syntaxerror** for the CodeOfDuty Hackathon, Round 2.
 
-**Status, 30 December 2026:** the workflow is built. It has run on a handful of made-up messages with the live AI, using the lighter Gemini models. It is not deployed, and the evaluation has not been run.
+**Status, 30 December 2026:** the workflow is built. It has run on a handful of made-up messages with the live AI, using light Gemini models on the free plan. It is not deployed, and the evaluation has not been run.
 
 ## The idea: the Assumption Diff
 
@@ -18,7 +18,7 @@ Needs Node 22.18 or later, and Google Chrome for the browser tests.
 
 ```bash
 npm install
-cp .env.example .env.local   # then add a paid-tier Gemini key
+cp .env.example .env.local   # then add a Gemini key; a free one works
 npm run dev
 ```
 
@@ -58,7 +58,7 @@ npm run dev
 |---|---|
 | Fewer than four words | No AI call. The five basics with starter questions |
 | Over 8,000 characters | Refused with a clear message, never cut |
-| The main model is overloaded, slow, or returns broken output | One more try on a lighter backup model |
+| The main model is overloaded, slow, or returns broken output | One more try on a backup model |
 | Output is still broken | Bad lines are left out and counted on screen |
 | Read fails, the AI is down, slow or over quota | Manual mode: vague words marked, add lines from the client's words, blank brief |
 | Guess fails | The five basics with ready-made questions |
@@ -68,7 +68,8 @@ npm run dev
 
 - Message text is not stored or logged on our server. Drafts are kept in the visitor's own browser.
 - Common email and phone formats are masked before the AI call. This does not catch every private detail, so the page asks people to remove anything confidential.
-- Google's Interactions API keeps requests for 55 days on the paid tier unless told otherwise, so we send `store: false`. Google still logs paid-tier prompts for a limited time to detect abuse, and says it does not use them to improve its products ([terms](https://ai.google.dev/gemini-api/terms)).
+- We use Google's free plan. On it, [Google's terms](https://ai.google.dev/gemini-api/terms) allow people to read what is sent and let Google use it to improve its products. The page says so before anyone pastes, and asks for made-up or cleaned messages. We send `store: false`, which does not change those terms.
+- The same terms allow only the paid plan for visitors in the EEA, Switzerland and the UK. Those visitors get the version without AI, and their text is not sent.
 - The message is treated as data and shown as plain text. The AI has no tools or links, and a hostile message still needs words that pass the checks.
 - The key stays on the server.
 - **Not set up yet:** a per-visitor request limit, to be added as a Vercel firewall rule at deployment.
@@ -83,6 +84,7 @@ None collected yet.
 
 ## Known limits
 
+- The free plan allows a limited number of AI calls a minute, and each check uses three or more. When several people use it at once, some will get the version without AI.
 - English only, one message at a time.
 - Hedge words lower every quote in the same sentence. "I need a menu and maybe a blog" makes the menu Unclear too. We prefer a false alarm, which costs one click.
 - If the same words appear twice, the first place is highlighted.
@@ -90,7 +92,7 @@ None collected yet.
 
 ## What we used
 
-- **AI model in the product:** Google Gemini (`gemini-3.8-flash`, with `gemini-3.5-flash-lite` as the backup), through `@google/genai`
+- **AI model in the product:** Google Gemini (`gemini-3.5-flash-lite`, with `gemini-3.1-flash-lite` as the backup), on the free plan, through `@google/genai`
 - **Libraries:** Next.js, React, Zod, anime.js and three.js (both MIT). For development: TypeScript, Vitest, Playwright, axe-core
 - **Fonts:** Barlow and Charis SIL, SIL Open Font License, served from our own site
 - **Visual inspiration:** the dark, instrument-like style of animejs.com. The 3D machine is our own model
