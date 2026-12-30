@@ -4,7 +4,9 @@ Paste a client's message. See what they confirmed, what is unclear and what is m
 
 Built by team **syntaxerror** for the CodeOfDuty Hackathon, Round 2.
 
-**Status, 30 December 2026:** the workflow is built. It has run on a handful of made-up messages with the live AI, using light Gemini models on the free plan. It is not deployed, and the evaluation has not been run.
+**Live:** https://briefready-three-woad.vercel.app
+
+**Status, 30 December 2026:** the workflow is built and the site is online. The AI has run on a handful of made-up messages on our own computer, using light Gemini models on the free plan. It is not switched on at the live link yet, so the live link gives the version without AI. The evaluation has not been run.
 
 ![The home page: a form beside a 3D machine carrying the client's words](docs/home.png)
 
@@ -80,7 +82,7 @@ npm run dev
 - The same terms allow only the paid plan for visitors in the EEA, Switzerland and the UK. Those visitors get the version without AI, and their text is not sent.
 - The message is treated as data and shown as plain text. The AI has no tools or links, and a hostile message still needs words that pass the checks.
 - The key stays on the server.
-- **Not set up yet:** a per-visitor request limit, to be added as a Vercel firewall rule at deployment.
+- **Not set up yet:** a per-visitor request limit, drafted as a Vercel firewall rule but not switched on.
 
 ## Evaluation
 
@@ -104,7 +106,7 @@ None collected yet.
 - **Libraries:** Next.js, React, Zod, anime.js and three.js (both MIT). For development: TypeScript, Vitest, Playwright, axe-core
 - **Fonts:** Barlow and Charis SIL, SIL Open Font License, served from our own site
 - **Visual inspiration:** the dark, instrument-like style of animejs.com. The 3D machine is our own model
-- **Hosting:** Vercel (planned)
+- **Hosting:** Vercel, on the free Hobby plan
 - **Templates or earlier code:** none
 - **AI assistance:** Claude (Anthropic), through Claude Code, wrote most of the code, tests and documentation in this repository, directed by the team
 
