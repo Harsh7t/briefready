@@ -82,7 +82,7 @@ npm run dev
 - The same terms allow only the paid plan for visitors in the EEA, Switzerland and the UK. Those visitors get the version without AI, and their text is not sent.
 - The message is treated as data and shown as plain text. The AI has no tools or links, and a hostile message still needs words that pass the checks.
 - The key stays on the server.
-- **Not set up yet:** a per-visitor request limit, drafted as a Vercel firewall rule but not switched on.
+- Each visitor gets 5 checks a minute, by IP address, set as a Vercel firewall rule. People on one shared connection share those 5. Over the limit, the page offers the version without AI.
 
 ## Evaluation
 
